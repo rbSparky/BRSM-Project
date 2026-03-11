@@ -1,0 +1,13 @@
+code,hypothesis,unit,n,estimate,p_value,direction,stat_label,stat_value,ci_low,ci_high,adjusted_p
+H1,Consecutive responses are spatially closer than chance (observed minus null consecutive distance < 0).,participants,30,-0.07325421229601556,1.552890899504735e-08,less,t,-7.471467329639939,-0.09330672404354576,-0.05320170054848536,9.317345397028409e-08
+H2,Within-cluster transitions have shorter IRTs than between-cluster transitions.,participants,29,-916.3237537372427,0.0014261033861824402,less,t,-3.269772501412441,-1490.3710675920101,-342.2764398824753,0.0034226481268378565
+H3,Participant-level slopes relating transition distance to log IRT are positive.,participants,30,0.8710561657260224,0.01140026776241599,greater,t,2.404590753693066,0.1301775412161329,1.611934790235912,0.0195433161641417
+H4,Participant-level slopes relating serial position to log IRT are positive.,participants,30,0.4971080969065252,3.972330237318292e-05,greater,t,4.588688092569982,0.2755414541914438,0.7186747396216066,0.00015889320949273169
+H5,Participant-level slopes relating serial position to consecutive distance are positive.,participants,30,0.08899204553502807,7.061082321918035e-05,greater,t,4.380438648639201,0.04744160183715674,0.1305424892328994,0.00021183246965754106
+H6,Participant-level slopes relating neighborhood distance to local word latency are positive.,participants,30,2.551352250357804,0.00927192291858568,greater,t,2.494867817012883,0.4598180959746614,4.642886404740946,0.01854384583717136
+H7,Participants with tighter mean neighborhoods produce more total words.,participants,30,-0.30093195801976164,0.05305305768235727,less,r,-0.30093195801976164,,,0.0795795865235359
+H8,Participants with shorter mean transition IRTs produce more total words.,participants,30,-0.8646995457560536,3.6185889228852167e-10,less,r,-0.8646995457560536,,,4.34230670746226e-09
+H9,Higher self-rated Hindi fluency predicts more total words.,participants,30,-0.247914650190692,0.9067356393680667,greater,r,-0.247914650190692,,,0.9067356393680667
+H10,Higher self-rated Hindi fluency predicts shorter mean transition IRTs.,participants,30,0.2440038840377308,0.9031001676607421,less,r,0.2440038840377308,,,0.9067356393680667
+H11,Animals elicit more words than foods.,participants,30,1.0666666666666667,0.08416690740334755,greater,t,1.4128820004480576,-0.47739595445082283,2.610729287784156,0.1122225432044634
+H12,Animals yield tighter neighborhoods than foods (smaller mean neighborhood distance).,participants,30,-0.016906485132232855,0.12785135016084576,less,t,-1.1595195500715918,-0.04672715054023184,0.01291418027576613,0.15342162019301492

@@ -1,0 +1,31 @@
+subject_id,first_language,languages_list,language_count,hindi_confidence,hindi_acquisition,Hi_Read,Hi_Write,En_Read,En_Write,age,gender,education,dominant_hand,alert_time,state_ut,strategies,other_info,fluency_score,include_main_analysis
+3342,Hindi,"['hindi', 'english']",2,5.0,1.0,5,2,5,5,24,Male,16,Right,Morning,Madhya Pradesh,took words from day to day life,,4.0,True
+10147,Hindi,"['english', 'malayalam', 'hindi']",3,5.0,2.0,5,5,5,5,21,Male,15,Right,Evening,Kerala,"none, it was a struggle to write in hindi on a keyboard",None,5.0,True
+10255,Telugu,"['telugu', 'hindi', 'english']",3,4.0,2.0,4,4,5,5,27,Male,20,Right,Morning,Andhra Pradesh,,no,4.0,True
+13498,Hindi,"['hindi', 'marathi', 'english']",3,4.0,1.0,4,3,4,4,24,Male,16,Right,No difference,Rajasthan,"used google translate, typed hindi word using english alphabets, which it gave translated in hindi characters",none,3.6666666666666665,True
+13549,English,"['english', 'hindi', 'gujarati']",3,3.0,2.0,4,3,5,5,24,Male,16,Right,Morning,Bihar,,,3.3333333333333335,True
+20970,Hindi,"['hindi', 'english']",2,5.0,1.0,5,4,5,5,27,Male,18,Left,Evening,Uttar Pradesh,,,4.666666666666667,True
+23853,Hindi ,"['hindi', 'bengali', 'english']",3,5.0,2.0,4,4,5,5,21,Female,14,Right,Morning,Jharkhand,"I grouped the words based on their similarity in meaning and function, placing items from the same category closer together (for example, dairy products together and staple foods together) and keeping less related items farther apart. I focused on accuracy rather than speed while arranging them.",None,4.333333333333333,True
+25803,Hindi,"['hindi', 'english']",2,4.0,1.0,4,2,4,4,25,Male,18,Right,Morning,Uttarakhand,,,3.3333333333333335,True
+31417,Gujarati,"['gujarati', 'hindi', 'english']",3,4.0,2.0,4,4,4,4,21,Male,15,Right,Evening,Gujarat,,lack of sleep,4.0,True
+34350,hindi,"['hindi', 'english']",2,,,5,4,4,4,23,Male,17,Right,Evening,Madhya Pradesh,,nothing,4.5,True
+35389,hindi,"['hindi', 'english']",2,4.0,1.0,4,4,5,4,23,Male,16,Right,Evening,Madhya Pradesh,clustering ,,4.0,True
+42616,Hindi,"['hindi', 'english', 'maghi']",3,4.0,1.0,5,4,5,4,25,Male,20,Right,Morning,Bihar,"picking the first word then typing the related thing , so first word were the one in which in need to think then just based on that whatever comes to mind followed",none,4.333333333333333,True
+49294,Hindi,"['hini', 'hindi', 'english', 'bhojpuri']",4,5.0,1.0,5,4,5,4,25,Male,18,Right,Afternoon,Bihar,How closely related i can think about each other based on some basic property,No,4.666666666666667,True
+53105,Gujarati,"['gujarati', 'hindi', 'english']",3,5.0,2.0,5,5,5,5,21,Male,16,Right,Morning,Gujarat,,,5.0,True
+53307,Punjabi,"['english', 'hindi', 'punjabi']",3,4.0,2.0,5,3,5,5,21,Male,16,Left,Evening,Punjab,,,4.0,True
+61476,Hindi,"['hindi', 'english']",2,,,4,3,5,5,21,Male,14,Right,No difference,Delhi,,,3.5,True
+62335,GUjarati,"['hindi', 'english', 'gujarati']",3,4.0,2.0,4,4,5,4,22,Male,16,Right,Morning,Gujarat,Thinking of english/gujarati words and then thinking of its hindi,,4.0,True
+68981,English,"['english', 'hindi']",2,3.0,1.0,4,3,5,5,22,Female,17,Right,Evening,Rajasthan,wrote whatever came to top of my mind.,N/A,3.3333333333333335,True
+71977,Hindi,"['hindi', 'english', 'marathi']",3,5.0,1.0,4,4,5,5,23,Male,16,Right,Morning,Maharashtra,,,4.333333333333333,True
+72898,hindi,"['english', 'hindi', 'sanskrit', 'french', 'spanish', 'korean', 'german', 'japanese', 'russian']",9,,,5,5,5,5,22,Male,16,Left,No difference,Madhya Pradesh,,,5.0,True
+73233,Gujarati,"['gujarati', 'hindi', 'english']",3,4.0,3.0,4,3,5,5,22,Male,15,Left,Evening,Gujarat,"tried to think of domestic animals, then wild, etc. for body parts, went from top to bottom",,3.6666666666666665,True
+74323,Gujarti,"['gujarti', 'hindi', 'english']",3,5.0,1.0,5,5,4,4,23,Male,17,Right,Morning,Gujarat,,,5.0,True
+78839,Gujarati,"['gujarati', 'hindi', 'english']",3,4.0,2.0,4,4,5,5,21,Male,15,Right,Morning,Gujarat,General knowledge and common sense so that there are similar groupings and dissimilar groupings ,No,4.0,True
+81788,hindi,"['hindi', 'english']",2,,,4,1,4,4,23,Male,16,Right,Morning,Bihar,"I focused on quickly listing as many relevant words as possible within the time limit. I grouped similar items together in my mind (for example, items of the same type) to help recall more words. After listing them, I organized the words based on how closely they were related.",no,2.5,True
+81851,Hindi,"['english', 'hindi']",2,5.0,1.0,5,3,5,5,24,Male,16,Right,Evening,Chhattisgarh,write word remembered correctly which we see in day to day life,,4.333333333333333,True
+83169,English,"['english', 'hindi']",2,5.0,1.0,5,4,5,4,26,Male,17,Right,Morning,Madhya Pradesh,just recalling names based on my experience and real world,,4.666666666666667,True
+86781,Gujarati,"['gujarati', 'english', 'hindi']",3,4.0,3.0,4,3,5,5,21,Male,15,Right,Evening,Gujarat,,,3.6666666666666665,True
+92821,Hindi,"['english', 'hindi']",2,4.0,2.0,4,4,4,4,25,Male,18,Right,Morning,Uttarakhand,Memorization,N/A,4.0,True
+94502,Hindi,"['english', 'hindi', 'magahi', 'maithili', 'tamil']",5,5.0,2.0,5,3,5,5,27,Male,19,Right,Evening,Bihar,I translated from english to hindi in google translate. ,"Lack of sleep, stress, time of the day, people around me, location ",4.333333333333333,True
+95712,Hindi,"['hindi', 'english']",2,5.0,1.0,5,4,5,4,23,Male,17,Right,No difference,Chhattisgarh,"it's based on my liking or based on the sequence increasing order of linking , power or shift in the colour from one shades to another and yes for the furniture i used the bedroom layout to order it ",i am used to type in english but don't have that much experience in hindi typing so my speed could be better i guess ,4.666666666666667,True
