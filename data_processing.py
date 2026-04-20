@@ -9,8 +9,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .config import INCLUDE_HI_READ_MIN, NULL_PERMUTATIONS, RNG_SEED
+try:
+    from .config import INCLUDE_HI_READ_MIN, NULL_PERMUTATIONS, RNG_SEED
+except ImportError:
+    from config import INCLUDE_HI_READ_MIN, NULL_PERMUTATIONS, RNG_SEED
 
+
+# Small helpers
 
 def normalize_language(name: str | None) -> str | None:
     if name is None:
@@ -30,6 +35,7 @@ def normalize_word(word: str) -> str:
 
 
 def final_positions(droppedwords: list[dict]) -> dict[int, dict]:
+    """Return the last recorded position for every tagged word."""
     latest: dict[int, dict] = {}
     for item in droppedwords:
         match = re.search(r"(\d+)$", str(item.get("id", "")))
@@ -48,10 +54,14 @@ def euclidean(p1: tuple[float, float], p2: tuple[float, float]) -> float:
     return math.sqrt((p1[0] - p2[0]) ** 2 + (p1[1] - p2[1]) ** 2)
 
 
-def components_from_threshold(tags: list[int], dist_map: dict[tuple[int, int], float], threshold: float) -> dict[int, int]:
-    adjacency = {tag: set() for tag in tags}
+def components_from_threshold(
+    tags: list[int],
+    dist_map: dict[tuple[int, int], float],
+    threshold: float,
+) -> dict[int, int]:
+    adjacency: dict[int, set[int]] = {tag: set() for tag in tags}
     for i, tag_i in enumerate(tags):
-        for tag_j in tags[i + 1 :]:
+        for tag_j in tags[i + 1:]:
             d = dist_map[(tag_i, tag_j)]
             if d <= threshold:
                 adjacency[tag_i].add(tag_j)
@@ -91,17 +101,19 @@ def linear_slope(x: np.ndarray, y: np.ndarray) -> float | None:
     return float(slope)
 
 
-def parse_raw(raw_path: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    raw = json.loads(raw_path.read_text())["fluency-spam"]
+# Main parsing function
 
-    participant_rows = []
-    trial_rows = []
-    word_rows = []
-    pair_rows = []
+def parse_raw(raw_path: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    raw = json.loads(raw_path.read_text(encoding="utf-8"))["fluency-spam"]
+
+    participant_rows: list[dict] = []
+    trial_rows: list[dict] = []
+    word_rows: list[dict] = []
+    pair_rows: list[dict] = []
 
     for record in raw.values():
         subject_id = int(record["subject_id"])
-        info = {
+        info: dict = {
             "subject_id": subject_id,
             "first_language": None,
             "languages_list": [],
@@ -122,8 +134,8 @@ def parse_raw(raw_path: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame,
             "other_info": None,
         }
 
-        vft_trials = {}
-        spam_trials = {}
+        vft_trials: dict = {}
+        spam_trials: dict = {}
 
         for trial in record["data"]:
             if trial.get("typeoftrial") == "insights":
@@ -137,9 +149,13 @@ def parse_raw(raw_path: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame,
                 info["languages_list"] = [normalize_language(x) for x in (trial.get("languages_list") or [])]
                 info["language_count"] = pd.to_numeric(trial.get("language_count"), errors="coerce")
             if trial.get("language_confidence"):
-                info["hindi_confidence"] = pd.to_numeric(trial["language_confidence"].get("Hindi"), errors="coerce")
+                info["hindi_confidence"] = pd.to_numeric(
+                    trial["language_confidence"].get("Hindi"), errors="coerce"
+                )
             if trial.get("language_acquisition"):
-                info["hindi_acquisition"] = pd.to_numeric(trial["language_acquisition"].get("Hindi"), errors="coerce")
+                info["hindi_acquisition"] = pd.to_numeric(
+                    trial["language_acquisition"].get("Hindi"), errors="coerce"
+                )
             if trial.get("age") is not None:
                 info["age"] = pd.to_numeric(trial.get("age"), errors="coerce")
                 info["gender"] = trial.get("gender")
@@ -161,7 +177,9 @@ def parse_raw(raw_path: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame,
                 domain = trial.get("domain")
                 spam_trials[domain] = final_positions(trial.get("droppedwords", []))
 
-        info["fluency_score"] = safe_numeric_mean([info["Hi_Read"], info["Hi_Write"], info["hindi_confidence"]])
+        info["fluency_score"] = safe_numeric_mean(
+            [info["Hi_Read"], info["Hi_Write"], info["hindi_confidence"]]
+        )
         info["include_main_analysis"] = bool(
             pd.notna(info["Hi_Read"])
             and float(info["Hi_Read"]) >= INCLUDE_HI_READ_MIN
@@ -169,6 +187,7 @@ def parse_raw(raw_path: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame,
         )
         participant_rows.append(info)
 
+        #  per-domain trial processing 
         for domain, vft in vft_trials.items():
             if domain == "furniture-practice" or domain not in spam_trials:
                 continue
@@ -181,7 +200,7 @@ def parse_raw(raw_path: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame,
             if len(usable) < 2:
                 continue
 
-            tag_to_word = {}
+            tag_to_word: dict[int, str] = {}
             for idx, item in enumerate(words, start=1):
                 tag = int(item["tag"])
                 word = normalize_word(item["response"])
@@ -203,11 +222,11 @@ def parse_raw(raw_path: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame,
                 )
 
             tags = sorted(coords)
-            dist_map = {}
-            pairwise = []
+            dist_map: dict[tuple[int, int], float] = {}
+            pairwise: list[float] = []
             for i, tag_i in enumerate(tags):
                 p_i = (coords[tag_i]["x_norm"], coords[tag_i]["y_norm"])
-                for tag_j in tags[i + 1 :]:
+                for tag_j in tags[i + 1:]:
                     p_j = (coords[tag_j]["x_norm"], coords[tag_j]["y_norm"])
                     d = euclidean(p_i, p_j)
                     dist_map[(tag_i, tag_j)] = d
@@ -219,7 +238,9 @@ def parse_raw(raw_path: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame,
             threshold = float(np.quantile(pairwise, 0.25))
             component_id = components_from_threshold(tags, dist_map, threshold)
             component_sizes = pd.Series(component_id).value_counts().to_dict()
-            knn_distances = {}
+
+            # k-NN distances (k=3)
+            knn_distances: dict[int, float] = {}
             for tag_i in tags:
                 distances = []
                 for tag_j in tags:
@@ -231,8 +252,12 @@ def parse_raw(raw_path: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame,
                 k = min(3, len(distances))
                 knn_distances[tag_i] = float(np.mean(distances[:k]))
 
-            word_df_subset = [row for row in word_rows if row["subject_id"] == subject_id and row["domain"] == domain]
-            local_latency = {}
+            word_df_subset = [
+                row
+                for row in word_rows
+                if row["subject_id"] == subject_id and row["domain"] == domain
+            ]
+            local_latency: dict[int, float] = {}
             for row in word_df_subset:
                 tag = row["tag"]
                 order = row["word_order"]
@@ -244,44 +269,52 @@ def parse_raw(raw_path: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame,
                     neighboring.append(float(next_rows[0]["rt_ms"]))
                 local_latency[tag] = float(np.mean(neighboring)) if neighboring else np.nan
 
-            consecutive_distances = []
-            consecutive_irts = []
-            within_flags = []
-            serial_positions = []
-            for i in range(len(words) - 1):
+            consecutive_distances: list[float] = []
+            consecutive_irts: list[float] = []
+            within_flags: list[bool] = []
+            serial_positions: list[float] = []
+
+            n_transitions = len(words) - 1
+
+            for i in range(n_transitions):
                 curr_tag = int(words[i]["tag"])
                 next_tag = int(words[i + 1]["tag"])
                 if curr_tag not in coords or next_tag not in coords:
                     continue
                 key = (curr_tag, next_tag) if curr_tag < next_tag else (next_tag, curr_tag)
                 dist = dist_map[key]
-                consecutive_distances.append(dist)
-                consecutive_irts.append(float(rts[i + 1]))
+                irt = float(rts[i + 1])
                 within = component_id[curr_tag] == component_id[next_tag]
+                prop = (i + 1) / n_transitions if n_transitions > 0 else 0.5
+
+                consecutive_distances.append(dist)
+                consecutive_irts.append(irt)
                 within_flags.append(within)
-                serial_positions.append((i + 1) / (len(words) - 1))
+                serial_positions.append(prop)
+
                 pair_rows.append(
                     {
                         "subject_id": subject_id,
                         "domain": domain,
                         "from_tag": curr_tag,
                         "to_tag": next_tag,
-                        "from_word": tag_to_word[curr_tag],
-                        "to_word": tag_to_word[next_tag],
+                        "from_word": tag_to_word.get(curr_tag, ""),
+                        "to_word": tag_to_word.get(next_tag, ""),
                         "transition_order": i + 1,
-                        "transition_prop": (i + 1) / (len(words) - 1),
-                        "irt_ms": float(rts[i + 1]),
+                        "transition_prop": prop,
+                        "irt_ms": irt,
                         "distance": dist,
                         "within_cluster": within,
-                        "cluster_size_from": component_sizes[component_id[curr_tag]],
-                        "mean_knn_distance_from": knn_distances[curr_tag],
-                        "mean_knn_distance_to": knn_distances[next_tag],
+                        "cluster_size_from": component_sizes.get(component_id[curr_tag], 1),
+                        "mean_knn_distance_from": knn_distances.get(curr_tag, np.nan),
+                        "mean_knn_distance_to": knn_distances.get(next_tag, np.nan),
                     }
                 )
 
+            #  null distribution via permutation 
             rng = random.Random(RNG_SEED + subject_id + sum(ord(c) for c in domain))
             tags_in_order = [int(item["tag"]) for item in words if int(item["tag"]) in coords]
-            null_means = []
+            null_means: list[float] = []
             if len(tags_in_order) >= 3:
                 for _ in range(NULL_PERMUTATIONS):
                     shuffled = tags_in_order[:]
@@ -293,6 +326,12 @@ def parse_raw(raw_path: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame,
                     null_means.append(float(np.mean(dists)))
             else:
                 null_means.append(float(np.mean(pairwise)))
+
+            #  split-half switch rates (for H15 support) 
+            first_half_flags = [f for f, p in zip(within_flags, serial_positions) if p <= 0.5]
+            second_half_flags = [f for f, p in zip(within_flags, serial_positions) if p > 0.5]
+            switch_rate_first = float(np.mean([not x for x in first_half_flags])) if first_half_flags else np.nan
+            switch_rate_second = float(np.mean([not x for x in second_half_flags])) if second_half_flags else np.nan
 
             trial_rows.append(
                 {
@@ -309,25 +348,45 @@ def parse_raw(raw_path: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame,
                     "mean_cluster_size": float(np.mean(list(component_sizes.values()))),
                     "n_clusters": len(component_sizes),
                     "switch_rate": float(np.mean([not x for x in within_flags])) if within_flags else np.nan,
-                    "mean_within_cluster_irt_ms": float(np.mean([irt for irt, flag in zip(consecutive_irts, within_flags) if flag])) if any(within_flags) else np.nan,
-                    "mean_between_cluster_irt_ms": float(np.mean([irt for irt, flag in zip(consecutive_irts, within_flags) if not flag])) if any(not x for x in within_flags) else np.nan,
-                    "observed_minus_null_consecutive_distance": float(np.mean(consecutive_distances) - np.mean(null_means)) if consecutive_distances else np.nan,
+                    "switch_rate_first_half": switch_rate_first,
+                    "switch_rate_second_half": switch_rate_second,
+                    "mean_within_cluster_irt_ms": (
+                        float(np.mean([irt for irt, flag in zip(consecutive_irts, within_flags) if flag]))
+                        if any(within_flags) else np.nan
+                    ),
+                    "mean_between_cluster_irt_ms": (
+                        float(np.mean([irt for irt, flag in zip(consecutive_irts, within_flags) if not flag]))
+                        if any(not x for x in within_flags) else np.nan
+                    ),
+                    "observed_minus_null_consecutive_distance": (
+                        float(np.mean(consecutive_distances) - np.mean(null_means))
+                        if consecutive_distances else np.nan
+                    ),
                     "null_consecutive_distance_mean": float(np.mean(null_means)),
-                    "irt_position_slope": linear_slope(np.array(serial_positions), np.log(np.array(consecutive_irts))) if consecutive_irts else np.nan,
-                    "distance_position_slope": linear_slope(np.array(serial_positions), np.array(consecutive_distances)) if consecutive_distances else np.nan,
-                    "transition_distance_irt_slope": linear_slope(np.array(consecutive_distances), np.log(np.array(consecutive_irts))) if consecutive_irts else np.nan,
+                    "irt_position_slope": (
+                        linear_slope(np.array(serial_positions), np.log(np.array(consecutive_irts)))
+                        if consecutive_irts else np.nan
+                    ),
+                    "distance_position_slope": (
+                        linear_slope(np.array(serial_positions), np.array(consecutive_distances))
+                        if consecutive_distances else np.nan
+                    ),
+                    "transition_distance_irt_slope": (
+                        linear_slope(np.array(consecutive_distances), np.log(np.array(consecutive_irts)))
+                        if consecutive_irts else np.nan
+                    ),
                     "local_neighborhood_irt_slope": linear_slope(
                         np.array([knn_distances[tag] for tag in tags], dtype=float),
-                        np.log(np.array([local_latency[tag] for tag in tags], dtype=float)),
+                        np.log(np.array([local_latency.get(tag, np.nan) for tag in tags], dtype=float)),
                     ),
                 }
             )
 
     participants = pd.DataFrame(participant_rows).sort_values("subject_id")
     trials = pd.DataFrame(trial_rows).sort_values(["subject_id", "domain"])
-    words = pd.DataFrame(word_rows).sort_values(["subject_id", "domain", "word_order"])
+    words_df = pd.DataFrame(word_rows).sort_values(["subject_id", "domain", "word_order"])
     pairs = pd.DataFrame(pair_rows).sort_values(["subject_id", "domain", "transition_order"])
-    return participants, trials, words, pairs
+    return participants, trials, words_df, pairs
 
 
 def prepare_analysis_frames(
@@ -352,6 +411,8 @@ def prepare_analysis_frames(
             mean_knn_distance=("mean_knn_distance", "mean"),
             mean_cluster_size=("mean_cluster_size", "mean"),
             switch_rate=("switch_rate", "mean"),
+            switch_rate_first_half=("switch_rate_first_half", "mean"),
+            switch_rate_second_half=("switch_rate_second_half", "mean"),
             observed_minus_null_consecutive_distance=("observed_minus_null_consecutive_distance", "mean"),
             irt_position_slope=("irt_position_slope", "mean"),
             distance_position_slope=("distance_position_slope", "mean"),
@@ -378,4 +439,3 @@ def prepare_analysis_frames(
         how="left",
     )
     return included, trials_inc, words_inc, pairs_inc, participant_summary
-

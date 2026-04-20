@@ -9,6 +9,8 @@ COMMON_DOMAINS = ["animals", "foods"]
 RNG_SEED = 20260310
 NULL_PERMUTATIONS = 2000
 
+NEW_HYPOTHESES = ["H13", "H14", "H15"]
+
 
 @dataclass(frozen=True)
 class Paths:
@@ -21,7 +23,7 @@ class Paths:
 
     @classmethod
     def from_args(cls, input_json: str | Path, output_dir: str | Path) -> "Paths":
-        root = Path(__file__).resolve().parents[1]
+        root = Path(__file__).resolve().parent
         input_path = Path(input_json)
         if not input_path.is_absolute():
             input_path = (root / input_path).resolve()
@@ -36,4 +38,3 @@ class Paths:
             tables_dir=out_dir / "tables",
             summary_json=out_dir / "summary_stats.json",
         )
-

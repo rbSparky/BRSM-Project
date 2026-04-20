@@ -6,7 +6,10 @@ import numpy as np
 import pandas as pd
 import scipy.stats as stats
 
-from .models import TestResult
+try:
+    from .models import TestResult
+except ImportError:
+    from models import TestResult
 
 
 def benjamini_hochberg(p_values: list[float]) -> list[float]:
@@ -98,4 +101,3 @@ def corr_result(code: str, hypothesis: str, x: np.ndarray, y: np.ndarray, direct
         return TestResult(code, hypothesis, "participants", n, float("nan"), float("nan"), direction, "r", float("nan"), None, None)
     res = stats.pearsonr(xv, yv, alternative=direction)
     return TestResult(code, hypothesis, "participants", n, float(res.statistic), float(res.pvalue), direction, "r", float(res.statistic), None, None)
-

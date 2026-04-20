@@ -1,0 +1,10 @@
+{
+  "n_raw_participants": 35,
+  "n_included": 30,
+  "n_trial_rows": 90,
+  "mean_total_words": 29.6,
+  "sd_total_words": 11.918111398637992,
+  "mean_transition_irt_ms": 5775.817082612369,
+  "sd_transition_irt_ms": 2214.9901548315393,
+  "top_hypothesis": "H8"
+}
